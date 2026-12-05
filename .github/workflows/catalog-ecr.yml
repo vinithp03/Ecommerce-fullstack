@@ -213,7 +213,7 @@ jobs:
           else
 
             echo "No existing catalog-service container; initial deployment."
-$<indent}fi
+fi
 
           # Remove candidate container.
           # Its image remains available.
