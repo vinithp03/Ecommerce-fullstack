@@ -87,7 +87,7 @@ jobs:
           # Remember currently running image
           # --------------------------------------------------
 
-          OLD_IMAGE=\$(docker inspect cart-service --format '{{.Config.Image}}')
+          OLD_IMAGE=\$(docker inspect cart-service --format '{{.Config.Image}}' 2>/dev/null || true)
 
           echo "Old image: \$OLD_IMAGE"
 
@@ -193,9 +193,20 @@ jobs:
 
           echo "Candidate passed. Preparing cutover..."
 
-          docker stop cart-service
+          if docker inspect cart-service >/dev/null 2>&1; then
 
-          docker rename cart-service cart-service-old
+
+            docker stop cart-service
+
+
+            docker rename cart-service cart-service-old
+
+
+          else
+
+
+            echo "No existing cart-service container; initial deployment."
+$<indent}fi
 
           docker rm -f cart-service-new
 
@@ -257,9 +268,13 @@ jobs:
             docker logs cart-service 2>/dev/null || true
             docker rm -f cart-service 2>/dev/null || true
 
-            docker rename cart-service-old cart-service
-
-            docker start cart-service
+            if docker inspect cart-service-old >/dev/null 2>&1; then
+              docker rename cart-service-old cart-service
+              docker start cart-service
+              echo "Rollback completed successfully."
+            else
+              echo "No previous cart-service container exists; initial deployment failed."
+            fi
 
             echo "Rollback completed successfully."
 
@@ -272,7 +287,7 @@ jobs:
 
           echo "Deployment successful."
 
-          docker rm cart-service-old
+          docker rm cart-service-old 2>/dev/null || true
 
           if [ "\$OLD_IMAGE" != "\$IMAGE" ]; then
             docker image rm "\$OLD_IMAGE" || true
