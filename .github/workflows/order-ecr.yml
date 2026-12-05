@@ -87,7 +87,7 @@ jobs:
           # Remember currently running image
           # --------------------------------------------------
 
-          OLD_IMAGE=\$(docker inspect order-service --format '{{.Config.Image}}')
+          OLD_IMAGE=\$(docker inspect order-service --format '{{.Config.Image}}' 2>/dev/null || true)
 
           echo "Old image: \$OLD_IMAGE"
 
@@ -192,9 +192,20 @@ jobs:
 
           echo "Candidate passed. Preparing cutover..."
 
-          docker stop order-service
+          if docker inspect order-service >/dev/null 2>&1; then
 
-          docker rename order-service order-service-old
+
+            docker stop order-service
+
+
+            docker rename order-service order-service-old
+
+
+          else
+
+
+            echo "No existing order-service container; initial deployment."
+$<indent}fi
 
           docker rm -f order-service-new
 
@@ -255,9 +266,13 @@ jobs:
             docker logs order-service 2>/dev/null || true
             docker rm -f order-service 2>/dev/null || true
 
-            docker rename order-service-old order-service
-
-            docker start order-service
+            if docker inspect order-service-old >/dev/null 2>&1; then
+              docker rename order-service-old order-service
+              docker start order-service
+              echo "Rollback completed successfully."
+            else
+              echo "No previous order-service container exists; initial deployment failed."
+            fi
 
             echo "Rollback completed successfully."
 
@@ -270,7 +285,7 @@ jobs:
 
           echo "Deployment successful."
 
-          docker rm order-service-old
+          docker rm order-service-old 2>/dev/null || true
 
           if [ "\$OLD_IMAGE" != "\$IMAGE" ]; then
             docker image rm "\$OLD_IMAGE" || true
