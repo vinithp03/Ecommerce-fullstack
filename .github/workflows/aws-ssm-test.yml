@@ -15,7 +15,7 @@ jobs:
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v6
         with:
-          role-to-assume: arn:aws:iam::282477853061:role/github-actions-ecr-role
+          role-to-assume: arn:aws:iam::054925041700:role/github-actions-ecr-role
           aws-region: ap-south-1
 
       - name: Send SSM command
@@ -23,7 +23,7 @@ jobs:
         run: |
           COMMAND_ID=$(aws ssm send-command \
             --region ap-south-1 \
-            --instance-ids i-0bf1e55559e77fc67 \
+            --instance-ids i-049c886f507eb5025 \
             --document-name AWS-RunShellScript \
             --parameters 'commands=["hostname"]' \
             --query "Command.CommandId" \
@@ -36,11 +36,11 @@ jobs:
           aws ssm wait command-executed \
             --region ap-south-1 \
             --command-id "$COMMAND_ID" \
-            --instance-id i-0bf1e55559e77fc67
+            --instance-id i-049c886f507eb5025
 
       - name: Get command output
         run: |
           aws ssm get-command-invocation \
             --region ap-south-1 \
             --command-id "$COMMAND_ID" \
-            --instance-id i-0bf1e55559e77fc67
+            --instance-id i-049c886f507eb5025
