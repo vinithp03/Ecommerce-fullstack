@@ -87,7 +87,7 @@ jobs:
           # Remember currently running image
           # --------------------------------------------------
 
-          OLD_IMAGE=\$(docker inspect catalog-service --format '{{.Config.Image}}')
+          OLD_IMAGE=\$(docker inspect catalog-service --format '{{.Config.Image}}' 2>/dev/null || true)
 
           echo "Old image: \$OLD_IMAGE"
 
@@ -204,10 +204,16 @@ jobs:
           echo "Candidate passed. Preparing cutover..."
 
           # Stop old version but DO NOT delete it yet.
-          docker stop catalog-service
+          if docker inspect catalog-service >/dev/null 2>&1; then
 
-          # Preserve old container for rollback.
-          docker rename catalog-service catalog-service-old
+            docker stop catalog-service
+
+            docker rename catalog-service catalog-service-old
+
+          else
+
+            echo "No existing catalog-service container; initial deployment."
+$<indent}fi
 
           # Remove candidate container.
           # Its image remains available.
@@ -272,9 +278,13 @@ jobs:
             docker logs catalog-service 2>/dev/null || true
             docker rm -f catalog-service 2>/dev/null || true
 
-            docker rename catalog-service-old catalog-service
-
-            docker start catalog-service
+            if docker inspect catalog-service-old >/dev/null 2>&1; then
+              docker rename catalog-service-old catalog-service
+              docker start catalog-service
+              echo "Rollback completed successfully."
+            else
+              echo "No previous catalog-service container exists; initial deployment failed."
+            fi
 
             echo "Rollback completed successfully."
 
@@ -287,7 +297,7 @@ jobs:
 
           echo "Deployment successful."
 
-          docker rm catalog-service-old
+          docker rm catalog-service-old 2>/dev/null || true
 
           # Remove old Docker image only if it is different
           # from the new image.
