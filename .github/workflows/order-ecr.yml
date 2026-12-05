@@ -205,7 +205,7 @@ jobs:
 
 
             echo "No existing order-service container; initial deployment."
-$<indent}fi
+fi
 
           docker rm -f order-service-new
 
