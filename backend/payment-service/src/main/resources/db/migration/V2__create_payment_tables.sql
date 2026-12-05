@@ -1,0 +1,25 @@
+-- Create tables mapped by Payment and IdempotencyRecord.
+-- V1 was already applied by Flyway and is intentionally left unchanged.
+
+CREATE TABLE payments (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    order_id BIGINT NOT NULL,
+    user_id BIGINT NOT NULL,
+    amount DECIMAL(38, 2) NOT NULL,
+    status VARCHAR(255) NOT NULL,
+    payment_method VARCHAR(255) NOT NULL,
+    failure_reason VARCHAR(255),
+    created_at DATETIME(6),
+    updated_at DATETIME(6),
+    PRIMARY KEY (id),
+    CONSTRAINT uk_payments_order_id UNIQUE (order_id)
+) ENGINE=InnoDB;
+
+CREATE TABLE idempotency_records (
+    idempotency_key VARCHAR(255) NOT NULL,
+    order_id BIGINT NOT NULL,
+    status VARCHAR(255) NOT NULL,
+    response_body TEXT,
+    created_at DATETIME(6),
+    PRIMARY KEY (idempotency_key)
+) ENGINE=InnoDB;
