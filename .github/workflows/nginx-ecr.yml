@@ -39,14 +39,14 @@ jobs:
       - name: Build and Push Nginx Image
         working-directory: nginx
         run: |
-          IMAGE="$ECR_REGISTRY/$ECR_REPOSITORY:${{ github.sha }}"
+          IMAGE="$ECR_REGISTRY/$ECR_REPOSITORY:${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}"
           
           docker build -t "$IMAGE" .
           docker push "$IMAGE"
 
       - name: Deploy Nginx to EC2
         run: |
-          IMAGE="$ECR_REGISTRY/$ECR_REPOSITORY:${{ github.sha }}"
+          IMAGE="$ECR_REGISTRY/$ECR_REPOSITORY:${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}"
           
           DEPLOY_SCRIPT=$(cat <<EOF
           set -e
