@@ -62,7 +62,7 @@ jobs:
           
           echo "Getting current Nginx image..."
           
-          OLD_IMAGE=\$(docker inspect nginx --format '{{.Config.Image}}')
+          OLD_IMAGE=\$(docker inspect nginx --format '{{.Config.Image}}' 2>/dev/null || true)
           
           echo "Current image: \$OLD_IMAGE"
           echo "New image: \$IMAGE"
@@ -151,11 +151,12 @@ jobs:
           
           echo "Stopping old Nginx..."
           
-          docker stop nginx
-          
-          echo "Renaming old Nginx for rollback..."
-          
-          docker rename nginx nginx-old
+          if docker inspect nginx >/dev/null 2>&1; then
+              docker stop nginx
+              docker rename nginx nginx-old
+            else
+              echo "No existing Nginx container; initial deployment."
+            fi
           
           echo "Removing candidate container..."
           
@@ -201,9 +202,12 @@ jobs:
           
             docker rm -f nginx 2>/dev/null || true
           
-            docker rename nginx-old nginx
-          
-            docker start nginx
+            if docker inspect nginx-old >/dev/null 2>&1; then
+                docker rename nginx-old nginx
+                docker start nginx
+              else
+                echo "No previous Nginx container exists; initial deployment failed."
+              fi
           
             exit 1
           fi
@@ -229,7 +233,7 @@ jobs:
           
           echo "Removing old Nginx container..."
           
-          docker rm nginx-old
+          docker rm nginx-old 2>/dev/null || true
           
           if [ "\$OLD_IMAGE" != "\$IMAGE" ]; then
           
