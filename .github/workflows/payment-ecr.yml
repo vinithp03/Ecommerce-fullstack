@@ -87,7 +87,7 @@ jobs:
           # Remember currently running image
           # --------------------------------------------------
 
-          OLD_IMAGE=\$(docker inspect payment-service --format '{{.Config.Image}}')
+          OLD_IMAGE=\$(docker inspect payment-service --format '{{.Config.Image}}' 2>/dev/null || true)
 
           echo "Old image: \$OLD_IMAGE"
 
@@ -192,9 +192,20 @@ jobs:
 
           echo "Candidate passed. Preparing cutover..."
 
-          docker stop payment-service
+          if docker inspect payment-service >/dev/null 2>&1; then
 
-          docker rename payment-service payment-service-old
+
+            docker stop payment-service
+
+
+            docker rename payment-service payment-service-old
+
+
+          else
+
+
+            echo "No existing payment-service container; initial deployment."
+$<indent}fi
 
           docker rm -f payment-service-new
 
@@ -255,9 +266,13 @@ jobs:
             docker logs payment-service 2>/dev/null || true
             docker rm -f payment-service 2>/dev/null || true
 
-            docker rename payment-service-old payment-service
-
-            docker start payment-service
+            if docker inspect payment-service-old >/dev/null 2>&1; then
+              docker rename payment-service-old payment-service
+              docker start payment-service
+              echo "Rollback completed successfully."
+            else
+              echo "No previous payment-service container exists; initial deployment failed."
+            fi
 
             echo "Rollback completed successfully."
 
@@ -270,7 +285,7 @@ jobs:
 
           echo "Deployment successful."
 
-          docker rm payment-service-old
+          docker rm payment-service-old 2>/dev/null || true
 
           if [ "\$OLD_IMAGE" != "\$IMAGE" ]; then
             docker image rm "\$OLD_IMAGE" || true
