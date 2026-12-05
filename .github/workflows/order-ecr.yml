@@ -18,8 +18,8 @@ permissions:
 env:
   AWS_REGION: ap-south-1
   ECR_REPOSITORY: order-service
-  ECR_REGISTRY: 282477853061.dkr.ecr.ap-south-1.amazonaws.com
-  EC2_INSTANCE_ID: i-0bf1e55559e77fc67
+  ECR_REGISTRY: 054925041700.dkr.ecr.ap-south-1.amazonaws.com
+  EC2_INSTANCE_ID: i-049c886f507eb5025
 
 jobs:
   build-push-deploy:
@@ -43,7 +43,7 @@ jobs:
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v6
         with:
-          role-to-assume: arn:aws:iam::282477853061:role/github-actions-ecr-role
+          role-to-assume: arn:aws:iam::054925041700:role/github-actions-ecr-role
           aws-region: ${{ env.AWS_REGION }}
 
       - name: Login to Amazon ECR
