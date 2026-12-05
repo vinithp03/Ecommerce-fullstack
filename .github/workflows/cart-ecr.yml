@@ -206,7 +206,7 @@ jobs:
 
 
             echo "No existing cart-service container; initial deployment."
-$<indent}fi
+fi
 
           docker rm -f cart-service-new
 
