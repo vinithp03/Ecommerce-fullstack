@@ -86,7 +86,7 @@ services:
       retries: 10
 
   catalog-service:
-    image: 282477853061.dkr.ecr.ap-south-1.amazonaws.com/catalog-service:${CATALOG_TAG}
+    image: 054925041700.dkr.ecr.ap-south-1.amazonaws.com/catalog-service:${CATALOG_TAG}
     ports:
       - "2001:2001"
     restart: always
@@ -151,7 +151,7 @@ services:
   # Cart Service (Dockerized)
   # ----------------------------
   cart-service:
-    image: 282477853061.dkr.ecr.ap-south-1.amazonaws.com/cart-service:${CART_TAG}
+    image: 054925041700.dkr.ecr.ap-south-1.amazonaws.com/cart-service:${CART_TAG}
     ports:
       - "2002:2002"
     restart: always
@@ -171,7 +171,7 @@ services:
   # Order Service (Dockerized)
   # ----------------------------
   order-service:
-    image: 282477853061.dkr.ecr.ap-south-1.amazonaws.com/order-service:${ORDER_TAG}
+    image: 054925041700.dkr.ecr.ap-south-1.amazonaws.com/order-service:${ORDER_TAG}
     container_name: order-service
     ports:
       - "2003:2003"
@@ -190,7 +190,7 @@ services:
       CATALOG_SERVICE_URL: http://catalog-service:2001
 
   payment-service:
-    image: 282477853061.dkr.ecr.ap-south-1.amazonaws.com/payment-service:${PAYMENT_TAG}
+    image: 054925041700.dkr.ecr.ap-south-1.amazonaws.com/payment-service:${PAYMENT_TAG}
     container_name: payment-service
 
     ports:
