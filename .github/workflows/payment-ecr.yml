@@ -205,7 +205,7 @@ jobs:
 
 
             echo "No existing payment-service container; initial deployment."
-$<indent}fi
+fi
 
           docker rm -f payment-service-new
 
