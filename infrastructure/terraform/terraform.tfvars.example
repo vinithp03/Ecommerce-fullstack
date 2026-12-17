@@ -1,10 +1,10 @@
 aws_region = "ap-south-1"
 aws_profile = "ecommerce-new"
-ec2_instance_type = "t3.micro"
-ec2_root_volume_gb = 12
+ec2_instance_type = "t3.medium"
+ec2_root_volume_gb = 30
 rds_instance_class = "db.t3.micro"
 rds_allocated_storage_gb = 20
 rds_database_name = "catalogdb"
 rds_master_username = "ecommerceadmin"
-rds_master_password = "REPLACE_WITH_A_STRONG_UNIQUE_PASSWORD"
-ssh_cidr_blocks = []
+rds_master_password = "RDS password"
+ssh_cidr_blocks = ["add public ip"]

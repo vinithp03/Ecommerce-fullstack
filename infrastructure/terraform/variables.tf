@@ -1,49 +1,57 @@
 variable "aws_region" {
-  type = string
+  type    = string
   default = "ap-south-1"
 }
 variable "aws_profile" {
-  type = string
+  type    = string
   default = "ecommerce-new"
 }
 variable "project_name" {
-  type = string
+  type    = string
   default = "ecommerce"
 }
 variable "ec2_instance_type" {
-  type = string
+  type    = string
   default = "t3.micro"
 }
 variable "ec2_root_volume_gb" {
-  type = number
+  type    = number
   default = 12
 }
 variable "rds_instance_class" {
-  type = string
+  type    = string
   default = "db.t3.micro"
 }
 variable "rds_allocated_storage_gb" {
-  type = number
+  type    = number
   default = 20
 }
 variable "rds_database_name" {
-  type = string
+  type    = string
   default = "catalogdb"
 }
 variable "rds_master_username" {
-  type = string
+  type    = string
   default = "ecommerceadmin"
 }
 variable "rds_master_password" {
-  type = string
+  type      = string
   sensitive = true
 }
 variable "ssh_cidr_blocks" {
   description = "Leave empty; use SSM instead of SSH."
-  type = list(string)
-  default = []
+  type        = list(string)
+  default     = []
 }
-variable "ecr_repository_names" {
-  type = list(string)
-  default = ["catalog-service", "cart-service", "order-service", "payment-service", "nginx"]
+variable "ecr_repositories" {
+  description = "Existing ECR repositories"
+  type        = set(string)
+
+  default = [
+    "catalog-service",
+    "cart-service",
+    "order-service",
+    "payment-service",
+    "nginx"
+  ]
 }
