@@ -1,4 +1,6 @@
 package com.ecommerce.user_service.dto;
 
-public record LoginResponse() {
-}
+public record LoginResponse(
+            String accessToken,
+            String tokenType
+) {}

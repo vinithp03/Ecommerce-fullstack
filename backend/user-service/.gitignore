@@ -31,3 +31,6 @@ build/
 
 ### VS Code ###
 .vscode/
+
+###JWT Signing keys
+/secrets/

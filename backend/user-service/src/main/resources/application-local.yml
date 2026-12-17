@@ -1,0 +1,5 @@
+security:
+  jwt:
+    local:
+      private-key-path: secrets/jwt-private.pem
+      key-id: ecommerce-local-rsa-2026
